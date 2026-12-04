@@ -1,0 +1,364 @@
+<title>Cómo Funciona OmniPay</title>
+<meta name="description" content="Explicación paso a paso para socios: cómo se mueve el dinero en los 3 canales, qué países cubrimos y cuánto cobra cada quien.">
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef1f5;
+    --ink:#12181f; --ink-dim:#5b6674; --line:#e2e6eb;
+    --accent:#00A79A; --accent-ink:#ffffff; --accent-soft:#e3f7f4;
+    --navy:#0f172a; --navy-2:#17233b;
+    --good:#0f9d58; --warn:#b8860b; --bad:#c0392b;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b0f16; --surface:#131a25; --surface-2:#182333;
+      --ink:#eef2f7; --ink-dim:#93a1b5; --line:#26364d;
+      --accent:#2fe0cf; --accent-ink:#06201d; --accent-soft:#0e2e2c;
+      --navy:#0b0f16; --navy-2:#131a25;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b0f16; --surface:#131a25; --surface-2:#182333;
+    --ink:#eef2f7; --ink-dim:#93a1b5; --line:#26364d;
+    --accent:#2fe0cf; --accent-ink:#06201d; --accent-soft:#0e2e2c;
+    --navy:#0b0f16; --navy-2:#131a25;
+  }
+
+  * { box-sizing: border-box; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding-inline: 16px; padding-block: 28px 64px;
+    line-height:1.55;
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; }
+
+  header.hero{
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color:#fff; border-radius: 20px; padding: 34px 28px;
+    margin-bottom: 28px;
+  }
+  header.hero .eyebrow{
+    color: var(--accent); font-weight:700; font-size:.78rem;
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px;
+  }
+  header.hero h1{ font-size: clamp(1.6rem, 4vw, 2.2rem); margin:0 0 10px; font-weight:800; letter-spacing:-.01em; }
+  header.hero p{ color:#b9c3d4; margin:0; max-width:60ch; font-size:.98rem; }
+
+  nav.toc{
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:34px;
+  }
+  nav.toc a{
+    color: var(--ink-dim); text-decoration:none; font-size:.82rem; font-weight:600;
+    background: var(--surface); border:1px solid var(--line); border-radius:999px;
+    padding: 7px 14px;
+  }
+  nav.toc a:hover{ color: var(--ink); border-color: var(--accent); }
+
+  section{ margin-bottom: 40px; scroll-margin-top: 16px; }
+  h2{
+    font-size:1.3rem; margin: 0 0 6px; font-weight:800; letter-spacing:-.01em;
+    display:flex; align-items:center; gap:10px;
+  }
+  h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:8px; background:var(--accent-soft); color:var(--accent);
+    font-size:.85rem; font-weight:800; flex:none;
+  }
+  h3{ font-size:1.02rem; margin: 18px 0 8px; font-weight:700; }
+  p.lead{ color: var(--ink-dim); margin: 0 0 18px; max-width: 68ch; }
+
+  .card{
+    background: var(--surface); border:1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  .card.simple{ font-size:.96rem; }
+  .card.simple p{ margin: 0 0 10px; }
+  .card.simple p:last-child{ margin-bottom:0; }
+
+  .badge{
+    display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.03em;
+    padding:3px 9px; border-radius:999px; margin-left:8px; vertical-align:middle;
+  }
+  .badge.live{ background:#fde8e8; color:var(--bad); }
+  .badge.sandbox{ background:#fff3cd; color:var(--warn); }
+  .badge.soon{ background:var(--surface-2); color:var(--ink-dim); }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .badge.live{ background:#3a1414; color:#ff8a8a; }
+    :root:not([data-theme="light"]) .badge.sandbox{ background:#3a2f0e; color:#f0c75e; }
+  }
+  :root[data-theme="dark"] .badge.live{ background:#3a1414; color:#ff8a8a; }
+  :root[data-theme="dark"] .badge.sandbox{ background:#3a2f0e; color:#f0c75e; }
+
+  ol.steps{ list-style:none; margin:0; padding:0; counter-reset: step; }
+  ol.steps li{
+    counter-increment: step; position:relative; padding: 10px 0 10px 40px; margin:0;
+    border-bottom:1px dashed var(--line);
+  }
+  ol.steps li:last-child{ border-bottom:none; }
+  ol.steps li::before{
+    content: counter(step); position:absolute; left:0; top:9px;
+    width:26px; height:26px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
+    font-weight:800; font-size:.82rem; display:flex; align-items:center; justify-content:center;
+  }
+  ol.steps b{ display:block; margin-bottom:2px; }
+  ol.steps span.where{ color:var(--ink-dim); font-size:.85rem; }
+
+  .example-label{
+    font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color: var(--accent); margin: 22px 0 10px;
+  }
+
+  .chat{ background: var(--surface-2); border-radius: var(--radius); padding: 16px; }
+  .bubble{
+    max-width: 82%; padding: 10px 13px; border-radius: 14px; margin-bottom: 8px;
+    font-size:.88rem; white-space:pre-wrap; line-height:1.4;
+  }
+  .bubble.bot{
+    background: var(--surface); border:1px solid var(--line); border-bottom-left-radius:4px;
+  }
+  .bubble.user{
+    background: var(--accent); color: var(--accent-ink); margin-left:auto; border-bottom-right-radius:4px;
+    font-weight:600;
+  }
+
+  .txtflow{
+    background: var(--surface-2); border-radius: var(--radius); padding: 16px 18px;
+    font-size:.88rem; color: var(--ink);
+  }
+  .txtflow .row{ padding: 7px 0; border-bottom:1px dashed var(--line); }
+  .txtflow .row:last-child{ border-bottom:none; }
+  .txtflow .tag{ font-weight:800; color:var(--accent); margin-right:6px; }
+
+  table{ width:100%; border-collapse: collapse; font-size:.86rem; }
+  th, td{ text-align:left; padding: 9px 10px; border-bottom:1px solid var(--line); }
+  th{ color: var(--ink-dim); font-weight:700; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; }
+  td.num{ font-variant-numeric: tabular-nums; text-align:right; }
+  th.num{ text-align:right; }
+  .tablewrap{ overflow-x:auto; }
+  tr.total td{ font-weight:800; border-top:2px solid var(--ink); border-bottom:none; }
+
+  .countries-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:8px; margin-top:10px; }
+  .country-chip{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:8px 10px; font-size:.82rem; display:flex; justify-content:space-between; gap:8px;
+  }
+  .country-chip .code{ color:var(--ink-dim); font-size:.74rem; }
+
+  .callout{
+    background: var(--accent-soft); border-left:4px solid var(--accent); border-radius:10px;
+    padding: 14px 16px; font-size:.88rem; margin: 14px 0;
+  }
+  .callout.warn{ background:#fff3cd; border-left-color:#b8860b; }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .callout.warn{ background:#3a2f0e; }
+  }
+  :root[data-theme="dark"] .callout.warn{ background:#3a2f0e; }
+
+  code, .mono{ font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:.85em; }
+
+  footer{ color: var(--ink-dim); font-size:.8rem; text-align:center; margin-top: 40px; }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">OmniPay · Documento para socios</div>
+    <h1>Cómo funciona OmniPay, explicado sin tecnicismos</h1>
+    <p>Este documento explica, paso a paso y con ejemplos reales, cómo se mueve el dinero por WhatsApp y por la web (para personas y para empresas), qué países cubrimos hoy, y cuánto cobra cada quien en la cadena.</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#que-es">Qué es</a>
+    <a href="#whatsapp">Canal WhatsApp</a>
+    <a href="#p2p">Web — Personas</a>
+    <a href="#b2b">Web — Empresas</a>
+    <a href="#paises">Países cubiertos</a>
+    <a href="#comisiones">Comisiones</a>
+    <a href="#estado">Estado técnico</a>
+  </nav>
+
+  <section id="que-es">
+    <h2><span class="num">·</span>¿Qué es OmniPay?</h2>
+    <div class="card simple">
+      <p>Imagina que quieres mandarle dinero a tu mamá en otro país. Normalmente tendrías que ir a una remesadora, hacer fila, pagar una comisión que no siempre es clara, y esperar. </p>
+      <p><b>OmniPay es el intermediario que hace ese trámite simple y transparente</b>: tú depositas en una cuenta que te damos (en tu propio país, en tu propia moneda), y nosotros nos encargamos de que ese dinero llegue convertido a la cuenta bancaria de la otra persona — en minutos, no en días.</p>
+      <p>OmniPay <b>nunca guarda el dinero</b>. Es solo el "cerebro" que conecta al que envía con el que recibe, usando proveedores regulados por debajo (Bridge para el riel bancario, Stripe y Wise para pagos con tarjeta empresariales). Puedes hacerlo desde la página web, o directo por WhatsApp, sin instalar nada.</p>
+    </div>
+  </section>
+
+  <section id="whatsapp">
+    <h2><span class="num">1</span>Canal WhatsApp — todo dentro del chat</h2>
+    <p class="lead">Le escribes a un número de WhatsApp como si fuera un amigo, y el mismo chat te va guiando hasta darte los datos bancarios donde depositar. Nunca sales del chat.</p>
+
+    <div class="card">
+      <ol class="steps">
+        <li><b>Saludo con menú</b><span class="where">El bot ofrece dos caminos: "Enviar dinero ahora" o "Comparar tarifas" — o ya de una vez escribes tu envío completo</span></li>
+        <li><b>(Opcional) Comparar</b><span class="where">Te muestra cuánto recibiría tu familiar con OmniPay vs. una remesadora tradicional, sin pedirte ningún dato personal todavía</span></li>
+        <li><b>Correo electrónico</b><span class="where">Solo la primera vez — lo usamos para verificar tu identidad con nuestro proveedor regulado, nunca se vuelve a pedir</span></li>
+        <li><b>Verificación de identidad (una sola vez por persona, de por vida)</b><span class="where">Un link seguro con foto de tu identificación + selfie — el mismo sistema (Persona, vía Bridge) que usa la web, no algo que inventamos nosotros</span></li>
+        <li><b>Datos del destinatario</b><span class="where">Nombre completo y su cuenta bancaria (CLABE en México, IBAN en Europa, etc.) — validamos que el número esté bien escrito antes de continuar</span></li>
+        <li><b>Confirmación final</b><span class="where">Te mostramos todo sin ocultar nada (para que revises que no haya errores) y respondes "SI" para confirmar</span></li>
+        <li><b>Ficha de depósito</b><span class="where">El bot te da el banco/cuenta exactos donde depositar, y esa misma cuenta sirve para siempre que le vuelvas a enviar a esa misma persona en ese mismo país</span></li>
+      </ol>
+    </div>
+
+    <div class="example-label">Ejemplo real de conversación</div>
+    <div class="chat">
+      <div class="bubble bot">👋 ¡Hola! Bienvenido a OmniPay 🌍
+Envía dinero al extranjero con el mejor tipo de cambio y $0 en comisiones ocultas.
+
+1️⃣ Enviar dinero ahora
+2️⃣ Comparar tarifas 📊</div>
+      <div class="bubble user">200 USD México juan@correo.com</div>
+      <div class="bubble bot">Para completar tu primer envío necesitas verificar tu identidad (2 minutos) — esto solo se hace una vez. Abre este link: [verificación]</div>
+      <div class="bubble bot">🎉 ¡Tu cuenta OmniPay fue aprobada!</div>
+      <div class="bubble bot">✅ Garantizado: tu destinatario recibe 3,830 MXN. ¿Cómo se llama tu destinatario?</div>
+      <div class="bubble user">Paula Cevallos</div>
+      <div class="bubble bot">Envíame la CLABE de 18 dígitos de tu destinatario.</div>
+      <div class="bubble user">002180065432109872</div>
+      <div class="bubble bot">Confirma estos datos:
+👤 Paula Cevallos
+🏦 CLABE 002180065432109872
+💰 Tu destinatario recibe: 3,830 MXN
+
+Responde SI para confirmar</div>
+      <div class="bubble user">SI</div>
+      <div class="bubble bot">✅ Todo listo. Deposita exactamente 202.72 USD vía ACH a esta cuenta:
+
+Banco: [banco]
+Cuenta: [número]
+
+🎁 ¿Conoces a alguien a quien le sirva OmniPay? Comparte este link y ganas tu próximo envío gratis.</div>
+    </div>
+  </section>
+
+  <section id="p2p">
+    <h2><span class="num">2</span>Web — Personas (P2P)</h2>
+    <p class="lead">La misma idea que WhatsApp, pero como formulario en la página <code>/enviar</code>. Es el camino que usa cualquier persona que llega desde la página principal.</p>
+
+    <div class="card">
+      <ol class="steps">
+        <li><b>Llenas un formulario</b><span class="where">Tu nombre, correo, cuánto envías, a qué país, y los datos bancarios de quien recibe — todo en una sola pantalla</span></li>
+        <li><b>Verificación de identidad</b><span class="where">Si eres nuevo: primero aceptas los términos legales, luego subes tu identificación (foto + selfie). Si ya la hiciste antes, te la saltas</span></li>
+        <li><b>Te damos la cuenta de depósito</b><span class="where">Un banco/cuenta real donde transferir desde tu banco (Chase, BBVA, el que uses)</span></li>
+        <li><b>Depositas desde tu banco</b><span class="where">Igual que pagarle a cualquier otra persona — usas tu app bancaria normal</span></li>
+        <li><b>Nosotros hacemos el resto</b><span class="where">En cuanto detectamos tu depósito, convertimos y pagamos a la cuenta del destinatario — recibes un correo de confirmación con el recibo</span></li>
+      </ol>
+    </div>
+
+    <div class="example-label">Ejemplo real</div>
+    <div class="txtflow">
+      <div class="row"><span class="tag">Emisor:</span>Juan, en Canadá, quiere mandarle $200 USD a su mamá en México</div>
+      <div class="row"><span class="tag">Paso 1:</span>Llena el formulario en omnipay.solutions/enviar</div>
+      <div class="row"><span class="tag">Paso 2:</span>Como es la primera vez, acepta términos → sube su identificación → aprobado en minutos</div>
+      <div class="row"><span class="tag">Paso 3:</span>La pantalla le muestra: "Deposita 202.70 USD a esta cuenta ACH"</div>
+      <div class="row"><span class="tag">Paso 4:</span>Juan entra a su banco y transfiere esos 202.70 USD</div>
+      <div class="row"><span class="tag">Resultado:</span>Minutos después, su mamá recibe 3,830 MXN en su cuenta mexicana vía SPEI</div>
+    </div>
+  </section>
+
+  <section id="b2b">
+    <h2><span class="num">3</span>Web — Empresas (B2B)</h2>
+    <p class="lead">Dos formas de pagar, según lo que le convenga a la empresa: con tarjeta (rápido, más caro) o con transferencia bancaria (más barato, tarda un poco más).</p>
+
+    <h3>3a. Con tarjeta — <code>/b2b</code> (Stripe + Wise)</h3>
+    <div class="card">
+      <ol class="steps">
+        <li><b>La empresa paga con tarjeta</b><span class="where">Como cualquier pago en línea — Stripe procesa el cobro</span></li>
+        <li><b>Wise convierte y transfiere</b><span class="where">Al banco de la empresa/proveedor que recibe, en su moneda local</span></li>
+        <li><b>Llega en 4-5 días hábiles</b><span class="where">Es más lento porque pasa por dos proveedores distintos</span></li>
+      </ol>
+    </div>
+
+    <h3>3b. Con transferencia bancaria — <code>/b2b-bridge</code> (vía Bridge)</h3>
+    <div class="card">
+      <ol class="steps">
+        <li><b>La empresa hace un wire</b><span class="where">Transferencia bancaria directa, no tarjeta</span></li>
+        <li><b>Mismo motor que P2P</b><span class="where">Bridge convierte y paga al banco receptor</span></li>
+        <li><b>Llega en 1-2 días hábiles</b><span class="where">Más rápido y más barato que la ruta con tarjeta</span></li>
+      </ol>
+    </div>
+
+    <div class="example-label">Ejemplo real (ruta con tarjeta)</div>
+    <div class="txtflow">
+      <div class="row"><span class="tag">Empresa:</span>Compañía en Canadá le debe $1,000 CAD a un proveedor en México</div>
+      <div class="row"><span class="tag">Paso 1:</span>Paga con la tarjeta corporativa en omnipay.solutions/b2b</div>
+      <div class="row"><span class="tag">Paso 2:</span>Stripe cobra $29.30 CAD de comisión de tarjeta</div>
+      <div class="row"><span class="tag">Paso 3:</span>Wise convierte CAD→MXN y transfiere al banco del proveedor</div>
+      <div class="row"><span class="tag">Resultado:</span>El proveedor recibe el pago en su cuenta mexicana en ~4 días hábiles</div>
+    </div>
+  </section>
+
+  <section id="paises">
+    <h2><span class="num">4</span>Países que cubrimos</h2>
+    <p class="lead">Los países a los que puede LLEGAR el dinero (destino) dependen del riel que usemos por debajo. Hoy todo corre por <b>Bridge</b>; <b>Conduit</b> es un segundo proveedor que ampliará la cobertura, pendiente de activar.</p>
+
+    <h3>Bridge — activo hoy <span class="badge sandbox">Modo prueba (sandbox)</span></h3>
+    <div class="countries-grid">
+      <div class="country-chip">🇲🇽 México <span class="code">SPEI</span></div>
+      <div class="country-chip">🇺🇸 Estados Unidos <span class="code">ACH</span></div>
+      <div class="country-chip">🇧🇷 Brasil <span class="code">PIX</span></div>
+      <div class="country-chip">🇨🇴 Colombia <span class="code">Bre-B</span></div>
+      <div class="country-chip">🇬🇧 Reino Unido <span class="code">Faster Pay.</span></div>
+      <div class="country-chip">🇩🇪🇫🇷🇪🇸🇮🇹… <span class="code">SEPA</span></div>
+    </div>
+    <p style="color:var(--ink-dim); font-size:.85rem; margin-top:8px;">La zona SEPA cubre 34 países europeos con la misma cuenta IBAN: Alemania, Francia, España, Italia, Países Bajos, Portugal, Bélgica, Austria, Irlanda, Finlandia, Grecia, Chipre, Estonia, Letonia, Lituania, Luxemburgo, Malta, Eslovaquia, Eslovenia, Croacia, Suecia, Dinamarca, Noruega, Polonia, Chequia, Hungría, Rumanía, Bulgaria, Suiza, Islandia, Liechtenstein, Andorra, Mónaco, San Marino y Vaticano. <b>En total: 40 países ya cubiertos.</b></p>
+
+    <h3>Conduit — próximamente <span class="badge soon">No activo aún</span></h3>
+    <div class="callout">
+      Conduit es un segundo proveedor que se sumará como riel adicional (no reemplaza a Bridge). Su cobertura real de verificación de negocios (KYB) llega a <b>~80 países</b> en Latinoamérica, África y Europa. Está integrado en el código pero <b>apagado a propósito</b> hasta que nos autoricen a activarlo — no se le cobra a ningún cliente por este riel todavía.
+    </div>
+  </section>
+
+  <section id="comisiones">
+    <h2><span class="num">5</span>¿Cuánto cobra cada quien?</h2>
+    <p class="lead">La regla de oro: el cliente ve <b>un solo número final</b> — nunca sorpresas después. Por dentro, ese número se reparte así:</p>
+
+    <h3>Personas (P2P) — vía WhatsApp o web</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Quién cobra</th><th>Qué cobra</th><th class="num">En $200 USD</th></tr></thead>
+        <tbody>
+          <tr><td>Monto que quieres enviar</td><td>—</td><td class="num">$200.00</td></tr>
+          <tr><td>Bridge (el banco de por medio)</td><td>0.75% (entrada + salida)</td><td class="num">$1.50</td></tr>
+          <tr><td>OmniPay</td><td>0.60% (mínimo $0.40–$0.75 según monto)</td><td class="num">$1.20</td></tr>
+          <tr><td>Si vino de WhatsApp</td><td>Costo fijo de esa conversación</td><td class="num">$0.02</td></tr>
+          <tr class="total"><td>Total que depositas</td><td></td><td class="num">$202.72</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:var(--ink-dim); font-size:.85rem;">Costo efectivo: ~1.4%. Baja proporcionalmente entre más grande el envío.</p>
+
+    <h3>Empresas (B2B) — con tarjeta</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Quién cobra</th><th>Qué cobra</th><th class="num">En $1,000 CAD</th></tr></thead>
+        <tbody>
+          <tr><td>Monto</td><td>—</td><td class="num">$1,000.00</td></tr>
+          <tr><td>Stripe (procesa la tarjeta)</td><td>2.9% + $0.30</td><td class="num">$29.30</td></tr>
+          <tr><td>Wise (convierte y transfiere)</td><td>~0.80%</td><td class="num">$8.00</td></tr>
+          <tr><td>OmniPay</td><td>0.60% + $1.99 fijo</td><td class="num">$8.99</td></tr>
+          <tr class="total"><td>Total que paga la empresa</td><td></td><td class="num">$1,046.29</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <b>Programa de referidos:</b> si un cliente nuevo llega invitado por otro usuario, a ese cliente NUEVO se le regala el 0.60% de OmniPay en su primer envío — pero nunca se le regala la parte de Bridge/Stripe/Wise, esa siempre se cobra completa. En el peor caso, OmniPay gana $0 en esa transacción puntual, nunca pierde dinero.
+    </div>
+  </section>
+
+  <section id="estado">
+    <h2><span class="num">·</span>Estado técnico actual</h2>
+    <div class="card simple">
+      <p><b>WhatsApp:</b> número de producción real y publicado <span class="badge live">LIVE</span> — falta solo la aprobación final de Meta de dos plantillas de mensaje.</p>
+      <p><b>Bridge (el motor de todos los pagos):</b> <span class="badge sandbox">Modo prueba</span> — el dinero que se mueve hoy es de prueba, no real, hasta que se autorice el cambio a producción.</p>
+      <p><b>Stripe (cobros con tarjeta B2B):</b> <span class="badge live">LIVE</span> — ya está en modo real.</p>
+      <p><b>Conduit:</b> <span class="badge soon">Apagado</span> — integrado en el código, pendiente de autorización para activar.</p>
+    </div>
+  </section>
+
+  <footer>OmniPay · documento interno para socios · generado a partir del código en producción</footer>
+
+</div>
