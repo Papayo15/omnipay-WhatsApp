@@ -37,7 +37,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Tu código de verificación OmniPay",
     otp_h2:             "🔐 Verifica tu correo",
-    otp_body:           (code: string) => `Tu código de verificación es <strong>${code}</strong>. Escríbelo en WhatsApp para confirmar que este correo es tuyo. Vence en 10 minutos.`,
+    otp_body:           (code: string) => `Tu código de verificación es <strong>${code}</strong>. Escríbelo en WhatsApp para confirmar que este correo es tuyo. Vence en 10 minutos.<br><br>Si no lo ves en tu bandeja de entrada, revisa la carpeta de spam o no deseados.`,
   },
   en: {
     deposit_subject:    "OmniPay: deposit received ✅",
@@ -55,7 +55,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Your OmniPay verification code",
     otp_h2:             "🔐 Verify your email",
-    otp_body:           (code: string) => `Your verification code is <strong>${code}</strong>. Enter it in WhatsApp to confirm this email is yours. Expires in 10 minutes.`,
+    otp_body:           (code: string) => `Your verification code is <strong>${code}</strong>. Enter it in WhatsApp to confirm this email is yours. Expires in 10 minutes.<br><br>If you don't see it in your inbox, check your spam or junk folder.`,
   },
   fr: {
     deposit_subject:    "OmniPay: dépôt reçu ✅",
@@ -73,7 +73,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Réf :",
     otp_subject:        "Votre code de vérification OmniPay",
     otp_h2:             "🔐 Vérifiez votre e-mail",
-    otp_body:           (code: string) => `Votre code de vérification est <strong>${code}</strong>. Saisissez-le sur WhatsApp pour confirmer que cet e-mail est le vôtre. Expire dans 10 minutes.`,
+    otp_body:           (code: string) => `Votre code de vérification est <strong>${code}</strong>. Saisissez-le sur WhatsApp pour confirmer que cet e-mail est le vôtre. Expire dans 10 minutes.<br><br>Si vous ne le voyez pas dans votre boîte de réception, vérifiez votre dossier spam ou courrier indésirable.`,
   },
   de: {
     deposit_subject:    "OmniPay: Einzahlung erhalten ✅",
@@ -91,7 +91,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Dein OmniPay-Bestätigungscode",
     otp_h2:             "🔐 Bestätige deine E-Mail",
-    otp_body:           (code: string) => `Dein Bestätigungscode lautet <strong>${code}</strong>. Gib ihn in WhatsApp ein, um zu bestätigen, dass diese E-Mail dir gehört. Läuft in 10 Minuten ab.`,
+    otp_body:           (code: string) => `Dein Bestätigungscode lautet <strong>${code}</strong>. Gib ihn in WhatsApp ein, um zu bestätigen, dass diese E-Mail dir gehört. Läuft in 10 Minuten ab.<br><br>Falls du sie nicht in deinem Posteingang siehst, überprüfe deinen Spam- oder Junk-Ordner.`,
   },
   pt: {
     deposit_subject:    "OmniPay: depósito recebido ✅",
@@ -109,7 +109,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Seu código de verificação OmniPay",
     otp_h2:             "🔐 Verifique seu e-mail",
-    otp_body:           (code: string) => `Seu código de verificação é <strong>${code}</strong>. Digite-o no WhatsApp para confirmar que este e-mail é seu. Expira em 10 minutos.`,
+    otp_body:           (code: string) => `Seu código de verificação é <strong>${code}</strong>. Digite-o no WhatsApp para confirmar que este e-mail é seu. Expira em 10 minutos.<br><br>Se não o encontrar na caixa de entrada, verifique a pasta de spam ou lixo eletrônico.`,
   },
   it: {
     deposit_subject:    "OmniPay: deposito ricevuto ✅",
@@ -127,7 +127,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Il tuo codice di verifica OmniPay",
     otp_h2:             "🔐 Verifica la tua email",
-    otp_body:           (code: string) => `Il tuo codice di verifica è <strong>${code}</strong>. Inseriscilo su WhatsApp per confermare che questa email è tua. Scade tra 10 minuti.`,
+    otp_body:           (code: string) => `Il tuo codice di verifica è <strong>${code}</strong>. Inseriscilo su WhatsApp per confermare che questa email è tua. Scade tra 10 minuti.<br><br>Se non lo vedi nella posta in arrivo, controlla la cartella spam o posta indesiderata.`,
   },
   nl: {
     deposit_subject:    "OmniPay: storting ontvangen ✅",
@@ -145,7 +145,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Je OmniPay-verificatiecode",
     otp_h2:             "🔐 Bevestig je e-mail",
-    otp_body:           (code: string) => `Je verificatiecode is <strong>${code}</strong>. Voer deze in op WhatsApp om te bevestigen dat dit jouw e-mail is. Verloopt over 10 minuten.`,
+    otp_body:           (code: string) => `Je verificatiecode is <strong>${code}</strong>. Voer deze in op WhatsApp om te bevestigen dat dit jouw e-mail is. Verloopt over 10 minuten.<br><br>Als je het niet in je inbox ziet, controleer dan je spam- of ongewenste e-mailmap.`,
   },
   ar: {
     deposit_subject:    "OmniPay: تم استلام الإيداع ✅",
@@ -163,7 +163,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "المرجع:",
     otp_subject:        "رمز التحقق الخاص بك في OmniPay",
     otp_h2:             "🔐 تحقق من بريدك الإلكتروني",
-    otp_body:           (code: string) => `رمز التحقق الخاص بك هو <strong>${code}</strong>. أدخله في WhatsApp لتأكيد أن هذا البريد الإلكتروني ملكك. تنتهي صلاحيته خلال 10 دقائق.`,
+    otp_body:           (code: string) => `رمز التحقق الخاص بك هو <strong>${code}</strong>. أدخله في WhatsApp لتأكيد أن هذا البريد الإلكتروني ملكك. تنتهي صلاحيته خلال 10 دقائق.<br><br>إذا لم تجده في بريدك الوارد، تحقق من مجلد الرسائل غير المرغوب فيها (سبام).`,
   },
   zh: {
     deposit_subject:    "OmniPay: 已收到存款 ✅",
@@ -181,7 +181,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "您的OmniPay验证码",
     otp_h2:             "🔐 验证您的邮箱",
-    otp_body:           (code: string) => `您的验证码是<strong>${code}</strong>。请在WhatsApp中输入以确认此邮箱是您的。10分钟后过期。`,
+    otp_body:           (code: string) => `您的验证码是<strong>${code}</strong>。请在WhatsApp中输入以确认此邮箱是您的。10分钟后过期。<br><br>如果在收件箱中没看到，请检查垃圾邮件或垃圾箱文件夹。`,
   },
   ja: {
     deposit_subject:    "OmniPay: 入金が確認されました ✅",
@@ -199,7 +199,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "OmniPay認証コード",
     otp_h2:             "🔐 メールを確認",
-    otp_body:           (code: string) => `認証コードは<strong>${code}</strong>です。WhatsAppに入力して、このメールがあなたのものであることを確認してください。10分で失効します。`,
+    otp_body:           (code: string) => `認証コードは<strong>${code}</strong>です。WhatsAppに入力して、このメールがあなたのものであることを確認してください。10分で失効します。<br><br>受信トレイに見当たらない場合は、迷惑メールフォルダをご確認ください。`,
   },
   ko: {
     deposit_subject:    "OmniPay: 입금 수령됨 ✅",
@@ -217,7 +217,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "OmniPay 인증 코드",
     otp_h2:             "🔐 이메일 확인",
-    otp_body:           (code: string) => `인증 코드는 <strong>${code}</strong>입니다. WhatsApp에 입력하여 이 이메일이 본인 것임을 확인하세요. 10분 후 만료됩니다.`,
+    otp_body:           (code: string) => `인증 코드는 <strong>${code}</strong>입니다. WhatsApp에 입력하여 이 이메일이 본인 것임을 확인하세요. 10분 후 만료됩니다.<br><br>받은 편지함에 보이지 않으면 스팸 또는 정크 메일함을 확인하세요.`,
   },
   ru: {
     deposit_subject:    "OmniPay: депозит получен ✅",
@@ -235,7 +235,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Ваш код подтверждения OmniPay",
     otp_h2:             "🔐 Подтвердите вашу почту",
-    otp_body:           (code: string) => `Ваш код подтверждения: <strong>${code}</strong>. Введите его в WhatsApp, чтобы подтвердить, что эта почта ваша. Истекает через 10 минут.`,
+    otp_body:           (code: string) => `Ваш код подтверждения: <strong>${code}</strong>. Введите его в WhatsApp, чтобы подтвердить, что эта почта ваша. Истекает через 10 минут.<br><br>Если вы не видите его во входящих, проверьте папку со спамом или нежелательной почтой.`,
   },
   hi: {
     deposit_subject:    "OmniPay: जमा प्राप्त हुई ✅",
@@ -253,7 +253,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "आपका OmniPay सत्यापन कोड",
     otp_h2:             "🔐 अपना ईमेल सत्यापित करें",
-    otp_body:           (code: string) => `आपका सत्यापन कोड <strong>${code}</strong> है। यह पुष्टि करने के लिए कि यह ईमेल आपका है, इसे WhatsApp में दर्ज करें। 10 मिनट में समाप्त हो जाएगा।`,
+    otp_body:           (code: string) => `आपका सत्यापन कोड <strong>${code}</strong> है। यह पुष्टि करने के लिए कि यह ईमेल आपका है, इसे WhatsApp में दर्ज करें। 10 मिनट में समाप्त हो जाएगा।<br><br>यदि यह आपके इनबॉक्स में नहीं दिखता है, तो कृपया स्पैम या जंक फ़ोल्डर जांचें।`,
   },
   id: {
     deposit_subject:    "OmniPay: setoran diterima ✅",
@@ -271,7 +271,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Kode verifikasi OmniPay Anda",
     otp_h2:             "🔐 Verifikasi email Anda",
-    otp_body:           (code: string) => `Kode verifikasi Anda adalah <strong>${code}</strong>. Masukkan di WhatsApp untuk mengonfirmasi bahwa email ini milik Anda. Kedaluwarsa dalam 10 menit.`,
+    otp_body:           (code: string) => `Kode verifikasi Anda adalah <strong>${code}</strong>. Masukkan di WhatsApp untuk mengonfirmasi bahwa email ini milik Anda. Kedaluwarsa dalam 10 menit.<br><br>Jika tidak terlihat di kotak masuk Anda, periksa folder spam atau sampah.`,
   },
   tr: {
     deposit_subject:    "OmniPay: yatırma alındı ✅",
@@ -289,7 +289,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "OmniPay doğrulama kodunuz",
     otp_h2:             "🔐 E-postanı doğrula",
-    otp_body:           (code: string) => `Doğrulama kodun <strong>${code}</strong>. Bu e-postanın sana ait olduğunu onaylamak için WhatsApp'a gir. 10 dakika içinde sona erer.`,
+    otp_body:           (code: string) => `Doğrulama kodun <strong>${code}</strong>. Bu e-postanın sana ait olduğunu onaylamak için WhatsApp'a gir. 10 dakika içinde sona erer.<br><br>Gelen kutunuzda görmüyorsanız, spam veya gereksiz klasörünü kontrol edin.`,
   },
   vi: {
     deposit_subject:    "OmniPay: đã nhận tiền nạp ✅",
@@ -307,7 +307,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Mã xác minh OmniPay của bạn",
     otp_h2:             "🔐 Xác minh email của bạn",
-    otp_body:           (code: string) => `Mã xác minh của bạn là <strong>${code}</strong>. Nhập vào WhatsApp để xác nhận đây là email của bạn. Hết hạn sau 10 phút.`,
+    otp_body:           (code: string) => `Mã xác minh của bạn là <strong>${code}</strong>. Nhập vào WhatsApp để xác nhận đây là email của bạn. Hết hạn sau 10 phút.<br><br>Nếu bạn không thấy trong hộp thư đến, hãy kiểm tra thư mục spam hoặc thư rác.`,
   },
   sw: {
     deposit_subject:    "OmniPay: amana imepokelewa ✅",
@@ -325,7 +325,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Msimbo wako wa uthibitisho wa OmniPay",
     otp_h2:             "🔐 Thibitisha barua pepe yako",
-    otp_body:           (code: string) => `Msimbo wako wa uthibitisho ni <strong>${code}</strong>. Uandike kwenye WhatsApp kuthibitisha barua pepe hii ni yako. Utaisha baada ya dakika 10.`,
+    otp_body:           (code: string) => `Msimbo wako wa uthibitisho ni <strong>${code}</strong>. Uandike kwenye WhatsApp kuthibitisha barua pepe hii ni yako. Utaisha baada ya dakika 10.<br><br>Ikiwa huioni kwenye kikasha chako, angalia folda ya barua taka (spam).`,
   },
   ha: {
     deposit_subject:    "OmniPay: an karɓi ajiya ✅",
@@ -343,7 +343,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "Lambar tabbatarwa ta OmniPay",
     otp_h2:             "🔐 Tabbatar da imel ɗinka",
-    otp_body:           (code: string) => `Lambar tabbatarwarka ita ce <strong>${code}</strong>. Shigar da ita a WhatsApp don tabbatar wannan imel naka ne. Za ta ƙare a cikin minti 10.`,
+    otp_body:           (code: string) => `Lambar tabbatarwarka ita ce <strong>${code}</strong>. Shigar da ita a WhatsApp don tabbatar wannan imel naka ne. Za ta ƙare a cikin minti 10.<br><br>Idan baka gan shi a cikin akwatin saƙonninka ba, duba babban fayil na spam ko shara.`,
   },
   am: {
     deposit_subject:    "OmniPay: ተቀማጭ ተቀብሏል ✅",
@@ -361,7 +361,7 @@ const T: Record<string, EmailStrings> = {
     ref:                "Ref:",
     otp_subject:        "የOmniPay ማረጋገጫ ኮድዎ",
     otp_h2:             "🔐 ኢሜይልዎን ያረጋግጡ",
-    otp_body:           (code: string) => `የማረጋገጫ ኮድዎ <strong>${code}</strong> ነው። ይህ ኢሜይል የእርስዎ መሆኑን ለማረጋገጥ በWhatsApp ውስጥ ያስገቡት። በ10 ደቂቃ ውስጥ ያበቃል።`,
+    otp_body:           (code: string) => `የማረጋገጫ ኮድዎ <strong>${code}</strong> ነው። ይህ ኢሜይል የእርስዎ መሆኑን ለማረጋገጥ በWhatsApp ውስጥ ያስገቡት። በ10 ደቂቃ ውስጥ ያበቃል።<br><br>በመልእክት ሳጥንዎ ውስጥ ካላዩት፣ እባክዎ የስፓም ወይም ያልተፈለገ አቃፊን ያረጋግጡ።`,
   },
 };
 
