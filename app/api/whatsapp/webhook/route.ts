@@ -45,7 +45,7 @@ import {
   setLastOrder, getLastOrder, hasSharedReferralLink, markReferralLinkShared,
   setPendingReferralCode, getPendingReferralCode, clearPendingReferralCode,
   setPendingEmailOtp, getPendingEmailOtp, clearPendingEmailOtp, incrementEmailOtpAttempts,
-  EMAIL_OTP_MAX_ATTEMPTS,
+  EMAIL_OTP_MAX_ATTEMPTS, isDuplicateMessage,
 } from "@/lib/wa-identity";
 import { getOrCreateCustomer }       from "@/providers/bridge/customers";
 import { sendEmailNotification }     from "@/lib/notify";
@@ -308,6 +308,14 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const rawText = String(((msg.text as Record<string,string>)?.body ?? "")).trim();
   if (!rawText || !waId) return NextResponse.json({ ok: true });
+
+  // Meta reentrega el webhook si no respondemos 200 a tiempo — confirmado en vivo que una
+  // caída de Redis causó justo eso, y horas después Meta reenvió esos mismos mensajes,
+  // disparando saludos/respuestas sin que el usuario hubiera escrito nada en ese momento.
+  const messageId = String((msg.id as string) ?? "");
+  if (await isDuplicateMessage(messageId)) {
+    return NextResponse.json({ ok: true });
+  }
 
   // Cada mensaje real del usuario reinicia la ventana de servicio de 24h (lib/wa-identity.ts)
   // — así los avisos proactivos (KYC aprobado, recompensa de referido) saben si pueden

@@ -211,6 +211,27 @@ export async function markReferralLinkShared(waId: string): Promise<void> {
   } catch { /* non-critical */ }
 }
 
+// ── Deduplicación por ID de mensaje de WhatsApp (wamid) ───────────────────────────
+// Meta reentrega un webhook si no respondemos 200 a tiempo (confirmado en vivo: una caída
+// de Redis dejó varias entregas sin responder bien, y al arreglarse Redis, Meta las
+// reenvió horas después — el bot las procesó como mensajes nuevos y mandó saludos/
+// respuestas sin que el usuario hubiera escrito nada en ese momento). "SET NX" es atómico
+// — solo la primera invocación que ve esta clave "gana" y sigue procesando; cualquier
+// reentrega del mismo wamid ve que ya existe y no hace nada. TTL de 2 días: más que de
+// sobra para la ventana de reintentos de Meta (normalmente minutos a pocas horas).
+const MESSAGE_DEDUP_TTL_SECONDS = 2 * 24 * 3600;
+
+export async function isDuplicateMessage(messageId: string): Promise<boolean> {
+  if (!messageId) return false; // sin id (no debería pasar) — procesar, mejor que perder el mensaje
+  try {
+    const redis = await getRedis();
+    const result = await redis.set(`wa:msgseen:${messageId}`, "1", { EX: MESSAGE_DEDUP_TTL_SECONDS, NX: true });
+    return result === null; // null = la clave ya existía → es un reintento/duplicado
+  } catch {
+    return false; // Redis caído: no bloqueamos el mensaje por esto
+  }
+}
+
 // ── Código de referido capturado del link de WhatsApp ("REF:<waId>" en el texto
 // prellenado) — puntero corto hasta que el usuario complete su primer envío, mismo TTL
 // de 30 días que usa el lado web (lib/referral.ts) para el equivalente ?ref= en localStorage.
