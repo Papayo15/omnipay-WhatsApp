@@ -64,6 +64,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             full_name:    email.split("@")[0],
             email,
             type:         "individual",
+            customer_id:  existing.id,
             endorsements: ["base", "sepa"],
             redirect_uri: `${appUrl}/p2p?kyc_done=1`,
           });
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             full_name:    "Test User",
             email,
             type:         "individual",
+            customer_id:  customer.id,
             endorsements: ["base", "sepa"],
             redirect_uri: `${appUrl}/p2p?kyc_done=1`,
           });

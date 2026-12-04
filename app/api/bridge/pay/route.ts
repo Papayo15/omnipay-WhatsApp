@@ -173,9 +173,6 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     if (isSandbox) {
       try { await ensureEndorsements(senderCustomer.id, ["base", "sepa", "spei", "pix", "faster_payments", "cop"]); } catch { /* best-effort */ }
-      try {
-        await createKycLink({ full_name: sender_name, email: sender_email.toLowerCase(), type: "individual", endorsements: ["base", "sepa", "spei", "pix", "faster_payments", "cop"] });
-      } catch { /* duplicate_record = already pending, fine */ }
       try { await simulateKycApproval(senderCustomer.id); } catch (simErr) {
         console.warn(`[bridge/pay] simulateKycApproval: ${(simErr as Error).message}`);
       }
@@ -207,6 +204,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           full_name:    sender_name,
           email:        sender_email.toLowerCase(),
           type:         "individual",
+          customer_id:  senderCustomer.id,
           endorsements: ["base", "sepa", "spei", "pix", "faster_payments", "cop"],
           redirect_uri: kycRedirectUri,
         });

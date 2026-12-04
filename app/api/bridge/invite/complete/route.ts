@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getOrCreateCustomer, getCustomer, createKycLink,
+  getOrCreateCustomer, getCustomer,
   patchCustomerAddress, ensureEndorsements, simulateKycApproval,
 } from "@/providers/bridge/customers";
 import { createLiquidationAddress, ensureExternalAccount, NATIVE_RAILS } from "@/providers/bridge/liquidation";
@@ -107,9 +107,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     // 2. Sandbox: simulate KYC
     if (isSandbox) {
       try { await ensureEndorsements(customer.id, endorsements); } catch { /* ignore */ }
-      try {
-        await createKycLink({ full_name: nombre, email, type: "individual", endorsements });
-      } catch { /* duplicate = ok */ }
       try { await simulateKycApproval(customer.id); } catch { /* already approved = ok */ }
       await new Promise(r => setTimeout(r, 1000));
       try {

@@ -80,7 +80,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       });
       try { await patchCustomerAddress(customer.id, country, true); } catch { /* best-effort */ }
       try { await ensureEndorsements(customer.id, endorsements); }   catch { /* ignore */ }
-      try { await createKycLink({ full_name, email, type: "individual", endorsements }); } catch { /* dup ok */ }
       try { await simulateKycApproval(customer.id); } catch { /* already approved ok */ }
       await new Promise(r => setTimeout(r, 1500)); // let Bridge propagate status
       return NextResponse.json({ status: "sandbox_approved" }); // no kyc_url → frontend goes to "done"
@@ -89,26 +88,31 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
   }
 
-  // PRODUCTION: ToS link → KYC link with redirect
+  // PRODUCTION: create the customer first (POST /customers — not the deprecated hosted
+  // KYC link flow), then ToS link → KYC link, both customer-scoped.
   try {
-    const tos = await createTosLink({ full_name, email, type: "individual", redirect_uri });
-    return NextResponse.json({ tos_url: tos.url });
-  } catch { /* fall through to KYC link */ }
+    const { customer } = await getOrCreateCustomer({
+      type:       "individual",
+      email,
+      first_name: full_name.split(" ")[0],
+      last_name:  full_name.split(" ").slice(1).join(" ") || "-",
+      country:    ISO3[country] ?? "USA",
+      endorsements,
+    });
 
-  try {
+    try {
+      const tos = await createTosLink({ full_name, email, type: "individual", customer_id: customer.id, redirect_uri });
+      return NextResponse.json({ tos_url: tos.url });
+    } catch { /* fall through to KYC link */ }
+
     const kyc = await createKycLink({
-      full_name, email, type: "individual", endorsements, redirect_uri,
+      full_name, email, type: "individual", customer_id: customer.id, endorsements, redirect_uri,
     });
     const url = (kyc as unknown as Record<string, string>).kyc_link ?? kyc.url ?? null;
     if (!url) throw new Error("No URL in KYC response");
     return NextResponse.json({ kyc_url: url });
   } catch (e) {
-    const err = e as Error & { type?: string; details?: Record<string, unknown> };
-    if (err.type === "duplicate_record") {
-      const ex = err.details?.existing_kyc_link as { kyc_link?: string; url?: string } | undefined;
-      const url = ex?.kyc_link ?? ex?.url ?? null;
-      if (url) return NextResponse.json({ kyc_url: url });
-    }
+    const err = e as Error & { message?: string };
     return NextResponse.json({ error: err.message ?? "Failed to generate KYC link" }, { status: 500 });
   }
 }

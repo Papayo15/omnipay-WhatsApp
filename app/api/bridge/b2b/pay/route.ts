@@ -135,9 +135,6 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     if (isSandbox) {
       try { await ensureEndorsements(senderCustomer.id, ["base", "sepa"]); } catch { /* best-effort */ }
-      try {
-        await createKycLink({ full_name: business_name, email: sender_email.toLowerCase(), type: "business", endorsements: ["base", "sepa"] });
-      } catch { /* duplicate_record = already pending */ }
       try { await simulateKycApproval(senderCustomer.id); } catch { /* may already be approved */ }
 
       // Poll up to 6 s — Bridge may take a moment to mark the business customer active
@@ -194,7 +191,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       const kybRedirectUri = redirect_uri ?? `${appUrl}/b2b-bridge?t=${encodeURIComponent(token)}&type=b2b&kyb_done=1`;
       let kybUrl: string | null = null;
       try {
-        const kycLink = await createKycLink({ full_name: business_name, email: sender_email.toLowerCase(), type: "business", redirect_uri: kybRedirectUri });
+        const kycLink = await createKycLink({ full_name: business_name, email: sender_email.toLowerCase(), type: "business", customer_id: senderCustomer.id, redirect_uri: kybRedirectUri });
         kybUrl = kycLink.url ?? kycLink.kyc_link ?? null;
       } catch (e1) {
         const err1 = e1 as Error & { type?: string; details?: Record<string, unknown> };

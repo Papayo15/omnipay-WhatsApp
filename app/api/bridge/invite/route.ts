@@ -9,7 +9,7 @@
 // Zero PII: los datos del receptor viajan encriptados en el token — nunca se persisten.
 
 import { NextRequest, NextResponse } from "next/server";
-import { findCustomerByEmail, createTosLink, createKycLink, ensureEndorsements } from "@/providers/bridge/customers";
+import { findCustomerByEmail, createTosLink, ensureEndorsements } from "@/providers/bridge/customers";
 import { createLiquidationAddress, ensureExternalAccount, NATIVE_RAILS } from "@/providers/bridge/liquidation";
 import type { CreateLiquidationParams } from "@/providers/bridge/liquidation";
 import { encryptPayload } from "@/lib/accountcrypto";
@@ -234,20 +234,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     } catch { /* best-effort */ }
   }
 
-  // KYC link (receptor hará KYC en /recibir, pero generamos URL de Bridge por si acaso)
-  let kycUrl: string | null = null;
-  if (!isSandbox) {
-    try {
-      const kycLink = await createKycLink({
-        full_name:    recipient_name,
-        email:        recipient_email.toLowerCase(),
-        type:         "individual",
-        endorsements: ["base", "sepa", "spei", "pix", "faster_payments", "cop"],
-        redirect_uri: recibir,
-      });
-      kycUrl = kycLink.url ?? kycLink.kyc_link ?? null;
-    } catch { /* duplicate = ya existe, ok */ }
-  }
+  // El receptor hace KYC en /recibir (que crea el cliente vía POST /customers antes de
+  // pedir el link) — ya no pre-generamos aquí un kyc_url especulativo sin customer_id.
+  const kycUrl: string | null = null;
 
   const waText = encodeURIComponent(
     `Hola ${recipient_name} 👋, ${sender_name} quiere enviarte dinero. ` +

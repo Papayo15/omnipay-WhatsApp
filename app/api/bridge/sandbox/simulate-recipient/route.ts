@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getOrCreateCustomer, createKycLink,
+  getOrCreateCustomer,
   patchCustomerAddress, ensureEndorsements, simulateKycApproval,
 } from "@/providers/bridge/customers";
 
@@ -68,7 +68,6 @@ export async function GET(req: NextRequest): Promise<Response> {
 
     try { await patchCustomerAddress(customer.id, country, true); } catch { /* best-effort */ }
     try { await ensureEndorsements(customer.id, endorsements); }   catch { /* ignore */ }
-    try { await createKycLink({ full_name: nombre, email, type: "individual", endorsements }); } catch { /* dup ok */ }
     try { await simulateKycApproval(customer.id); } catch { /* already approved ok */ }
 
     // wait for Bridge to propagate the status change — needs ~3s in practice

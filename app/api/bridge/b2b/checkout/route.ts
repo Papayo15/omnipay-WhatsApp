@@ -68,6 +68,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   const appUrl        = process.env.NEXT_PUBLIC_APP_URL ?? "https://omnipay.solutions";
   const country_upper = country.toUpperCase();
 
+  // Declared outside the try below so the outer catch (KYB-retry fallback) can still read it.
+  let customer: Awaited<ReturnType<typeof getOrCreateCustomer>>["customer"] | undefined;
+
   try {
     const railForCountry = NATIVE_RAILS[country_upper]?.rail ?? "ach";
     const railEndorse    = RAIL_ENDORSEMENT[railForCountry] ?? "base";
@@ -75,7 +78,6 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // Get or create Bridge BUSINESS customer (KYB).
     // On retry, use existing_customer_id to bypass Bridge list-endpoint eventual consistency.
-    let customer: Awaited<ReturnType<typeof getOrCreateCustomer>>["customer"];
     let needsKyb: boolean;
     let isNew: boolean;
     let depositsRestricted: boolean | undefined;
@@ -154,9 +156,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       // simulateKycApproval twice — once immediately after ensureEndorsements so new
       // endorsements (spei/pix/fps) are approved even on an already-active customer.
       try { await simulateKycApproval(customer.id); } catch { /* best-effort */ }
-      try {
-        await createKycLink({ full_name: business_name, email: email.toLowerCase(), type: "business", endorsements });
-      } catch { /* duplicate_record = already pending */ }
       await new Promise(r => setTimeout(r, 500));
       try { await simulateKycApproval(customer.id); } catch { /* may already be approved */ }
 
@@ -290,7 +289,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         const kybRedirectUri2 = `${appUrl}/enviar-empresa-wire?kyb_done=1&step=checkout`;
         let kybUrl: string | null = null;
         try {
-          const kycLink = await createKycLink({ full_name: business_name, email: email.toLowerCase(), type: "business", endorsements, redirect_uri: kybRedirectUri2 });
+          const kycLink = await createKycLink({ full_name: business_name, email: email.toLowerCase(), type: "business", customer_id: customer.id, endorsements, redirect_uri: kybRedirectUri2 });
           kybUrl = (kycLink as unknown as Record<string, string>).kyc_link ?? kycLink.url ?? null;
         } catch { /* createKycLink failed — kybUrl stays null */ }
         if (kybUrl) {
@@ -364,7 +363,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://omnipay.solutions";
       let kybUrl: string | null = null;
       try {
-        const kl = await createKycLink({ full_name: business_name, email: email.toLowerCase(), type: "business", redirect_uri: `${appUrl}/enviar-empresa-wire?kyb_done=1` });
+        const kl = await createKycLink({ full_name: business_name, email: email.toLowerCase(), type: "business", customer_id: customer?.id, redirect_uri: `${appUrl}/enviar-empresa-wire?kyb_done=1` });
         kybUrl = appendRedirectUri(kl.url ?? kl.kyc_link ?? null, `${appUrl}/enviar-empresa-wire?kyb_done=1`);
       } catch { /* best-effort */ }
       return NextResponse.json({

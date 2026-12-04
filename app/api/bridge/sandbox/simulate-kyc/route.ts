@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getCustomer, ensureEndorsements, createKycLink,
+  getCustomer, ensureEndorsements,
   simulateKycApproval,
 } from "@/providers/bridge/customers";
 
@@ -32,14 +32,6 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   try {
     try { await ensureEndorsements(customer_id, ENDORSEMENTS); } catch { /* best-effort */ }
-    try {
-      const c = await getCustomer(customer_id);
-      const name = type === "business"
-        ? (c.business_name ?? c.first_name ?? "Business")
-        : `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim() || "Customer";
-      await createKycLink({ full_name: name, email: c.email, type, endorsements: ENDORSEMENTS });
-    } catch { /* dup ok — customer may already have a KYC link */ }
-
     try { await simulateKycApproval(customer_id); } catch { /* already approved ok */ }
 
     // Poll until Bridge propagates the status change (up to ~8s)

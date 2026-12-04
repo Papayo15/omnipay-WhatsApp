@@ -85,6 +85,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         full_name:    "OmniPay WhatsApp",
         email,
         type:         "individual",
+        customer_id:  customer.id,
         endorsements: ENDORSEMENTS,
         redirect_uri: kycRedirect,
       });

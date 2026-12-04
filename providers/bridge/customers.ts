@@ -334,13 +334,30 @@ export const RAIL_ENDORSEMENT: Record<string, string> = {
 // Must be called BEFORE simulate_kyc_approval for sandbox endorsements to work.
 // Always include "base"; add rail-specific endorsement alongside it.
 // For business customers Bridge expects `business_name` not `full_name`.
+//
+// Bridge is retiring POST /kyc_links (single-use link tokens) by 2026-02-26 — it was only
+// ever meant to create a brand-new customer without a prior customer_id. Every call site in
+// this codebase already has a customer_id by the time it calls this function (getOrCreateCustomer
+// runs first), so when customer_id is passed we use the non-deprecated, customer-scoped path
+// instead (PUT .../customers/{id} to request the endorsements + GET .../customers/{id}/kyc_link
+// to fetch the link) and never touch /kyc_links at all.
 export async function createKycLink(params: {
   full_name:      string;
   email:          string;
   type:           "individual" | "business";
+  customer_id?:   string;    // when present, bypasses the deprecated POST /kyc_links entirely
   endorsements?:  string[];  // e.g. ["base", "sepa"] — Bridge requires array
   redirect_uri?:  string;    // URL Bridge redirects the user to after KYC is complete
 }): Promise<BridgeKycLink> {
+  if (params.customer_id) {
+    if (params.endorsements?.length) {
+      await ensureEndorsements(params.customer_id, params.endorsements);
+    }
+    return getKycLink(params.customer_id, {
+      redirect_uri: params.redirect_uri,
+      endorsement:  params.endorsements?.find(e => e !== "base") ?? params.endorsements?.[0],
+    });
+  }
   const endStr   = (params.endorsements ?? ["base"]).join("-");
   // Include redirect_uri tag: same params = same key (idempotent); different redirect
   // = different key to avoid "idempotency key already used" when body differs.

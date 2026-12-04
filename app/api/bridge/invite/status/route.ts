@@ -155,7 +155,6 @@ export async function GET(req: NextRequest): Promise<Response> {
 
     if (isSandbox) {
       try { await ensureEndorsements(senderCustomer.id, endorsements); } catch { /* ignore */ }
-      try { await createKycLink({ full_name: senderName, email: senderEmail, type: "individual", endorsements }); } catch { /* dup ok */ }
       try { await simulateKycApproval(senderCustomer.id); } catch { /* already approved ok */ }
       await new Promise(r => setTimeout(r, 3000)); // Bridge sandbox needs ~3s to propagate KYC
     } else if (senderNeedsKyc) {
@@ -164,6 +163,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       try {
         const kl = await createKycLink({
           full_name: senderName, email: senderEmail, type: "individual",
+          customer_id: senderCustomer.id,
           endorsements,
           redirect_uri: `${appUrl}/enviar?kyc_done=1`,
         });

@@ -197,14 +197,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (isSandbox) {
       try { await ensureEndorsements(customer.id, endorsements); } catch { /* ignore */ }
       try {
-        await createKycLink({
-          full_name:    nombre,
-          email:        email.toLowerCase(),
-          type:         "individual",
-          endorsements,
-        });
-      } catch { /* duplicate_record = already pending, fine */ }
-      try {
         await simulateKycApproval(customer.id);
       } catch (simErr) {
         console.warn(`[bridge/checkout] simulateKycApproval failed (may already be approved): ${(simErr as Error).message}`);
@@ -283,6 +275,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             full_name:    nombre,
             email:        email.toLowerCase(),
             type:         "individual",
+            customer_id:  customer.id,
             endorsements,
             redirect_uri: kycRedirectUri,
           });
@@ -330,6 +323,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               full_name:    nombre,
               email:        email.toLowerCase(),
               type:         "individual",
+              customer_id:  customer.id,
               endorsements,
               redirect_uri: kycRedirectUri2,
             });
