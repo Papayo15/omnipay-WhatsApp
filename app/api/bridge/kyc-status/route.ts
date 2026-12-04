@@ -22,10 +22,17 @@ export async function GET(req: NextRequest): Promise<Response> {
     const isApproved = (s?: string) => s === "approved" || s === "granted";
     const approved   = baseStatus === "active" || isApproved(baseStatus)
       || isApproved(kycStatus) || isApproved(kybStatus);
-    // Extract rejection reasons if Bridge provides them (field varies by API version)
-    const rawReasons = (c.rejection_reasons as string[] | undefined)
-      ?? (c.reasons as string[] | undefined);
-    const rejection_reason = rawReasons?.[0] ?? null;
+    // Bridge quita rejection_reasons del nivel superior el 26 feb 2027 — avisado por correo,
+    // hay que leerlo del array endorsements[].requirements.issues en su lugar (confirmado
+    // contra su guía real de endorsements). Prioriza el endorsement "base" (identidad) si
+    // tiene un issue; si no, toma el primero que encuentre entre todos.
+    type EndorsementWithIssues = { name?: string; requirements?: { issues?: string[] } };
+    const endorsements = (c.endorsements as EndorsementWithIssues[] | undefined) ?? [];
+    const base = endorsements.find(e => e.name === "base");
+    const rejection_reason =
+      base?.requirements?.issues?.[0]
+      ?? endorsements.find(e => e.requirements?.issues?.length)?.requirements?.issues?.[0]
+      ?? null;
     return NextResponse.json({ approved, status: kycStatus ?? baseStatus ?? "unknown", rejection_reason });
   } catch (e) {
     const err = e as Error & { status?: number };
