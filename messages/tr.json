@@ -1240,7 +1240,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 Mobil bankacılığında \"Send Money\" ya da \"Pay a Person or Business\" kullan — ücretsiz, 1-2 iş gününde ulaşır. ⚠️ \"Link External Account\" veya \"Transfer to My Own Accounts\" KULLANMA. Bankan {bank_name}'e ödemeyi kaydetmek için posta adresi isterse, kendi ABD adresini girebilirsin. Son çare olarak \"Bill Pay\" de ücretsizdir ama 5-7 gün sürebilir.",
     "confirmed_deposit_fednow_tip": "⚡ Bankan \"Instant\" ya da \"FedNow\" transferi sunuyorsa, en hızlı seçenek bu — genelde dakikalar içinde ulaşır ve ekstra ücret yoktur.",
     "confirmed_deposit_cop_tip": "💡 Bankan \"isim tam eşleşmiyor\" uyarısı gösterebilir (\"Confirmation of Payee\") — bu, bu tür finans kurumlarına ait hesaplar için normaldir, bir sorun olduğu anlamına gelmez. Ödemeye güvenle devam edebilirsin.",
-    "rfi_pending_notice": "🔎 Bridge, hesabını doğrulamayı tamamlamak için bir bilgi daha istiyor. Kısa süre içinde detaylarla sana ulaşacağız — şu an senin yapman gereken bir şey yok."
+    "rfi_pending_notice": "🔎 Bridge, hesabını doğrulamayı tamamlamak için bir bilgi daha istiyor. Kısa süre içinde detaylarla sana ulaşacağız — şu an senin yapman gereken bir şey yok.",
+    "ask_business_name": "🏢 İşletme ödemesi. Şirketinizin adı nedir (ödemeyi gönderen)?",
+    "ask_business_amount": "Harika, {business}. Şimdi ödemeyi alan şirketin tutarını, para birimini ve ülkesini söyle. Örn: *5000 USD Meksika*",
+    "ask_recipient_business_name": "Ödemeyi alan şirketin adı nedir?",
+    "kyb_needed": "İlk işletme ödemenizi tamamlamak için şirketinizi doğrulamanız gerekiyor (KYB) — bu sadece bir kez yapılır. Bu linki açın: {link}",
+    "kyb_needed_tip": "💡 Bitirdikten sonra doğrulama ekranında \"Devam\"a dokun. Pencere kendiliğinden kapanırsa sorun değil — bu sohbete geri dön."
   },
   "kyc": {
     "title": "Kimliğinizi doğrulayın",

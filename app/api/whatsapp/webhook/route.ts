@@ -47,7 +47,7 @@ import {
   setPendingEmailOtp, getPendingEmailOtp, clearPendingEmailOtp, incrementEmailOtpAttempts,
   EMAIL_OTP_MAX_ATTEMPTS, isDuplicateMessage,
 } from "@/lib/wa-identity";
-import { getOrCreateCustomer }       from "@/providers/bridge/customers";
+import { getOrCreateCustomer, getKycLink, createKycLink } from "@/providers/bridge/customers";
 import { sendEmailNotification }     from "@/lib/notify";
 import { emailStrings }              from "@/lib/email-i18n";
 import {
@@ -57,6 +57,7 @@ import {
 import {
   getSession, setSession, clearSession, beginRecipientCollection, fetchQuote,
   requestDepositInstructions, isSupportedSourceCurrency, getOrderAsync, statusLabelKey,
+  beginRecipientCollectionB2B, requestB2BDepositInstructions,
 } from "@/lib/wa-flow";
 import { computeCompetitorGets } from "@/lib/competitor-compare";
 import { getCountry } from "@/constants/countries";
@@ -210,9 +211,10 @@ async function requestEmailOtp(
   waId: string, locale: WaLocale, t: Awaited<ReturnType<typeof getWaTranslator>>,
   email: string, purpose: "send" | "change_email",
   amount?: number, currency?: string, country?: string,
+  isB2B?: boolean, businessName?: string,
 ): Promise<void> {
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  await setPendingEmailOtp(waId, { email, code, purpose, amount, currency, country, locale, attempts: 0 });
+  await setPendingEmailOtp(waId, { email, code, purpose, amount, currency, country, locale, attempts: 0, isB2B, businessName });
   const eT = emailStrings(locale);
   await sendEmailNotification(email, eT.otp_subject, `
     <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">
@@ -267,6 +269,62 @@ async function startKycOrCollection(
   }
 
   await beginRecipientCollection(waId, locale, t, amount, currency, country, email);
+}
+
+// Business endorsements set — mismo set que B2B_ENDORSEMENTS en app/api/bridge/b2b/*.
+const B2B_ENDORSEMENTS = ["base", "sepa", "spei", "pix", "faster_payments", "cop"];
+
+// ── KYB gate — variante B2B de startKycOrCollection ──────────────────────────────
+// A diferencia del flujo individual (que manda al usuario a la página web /kyc), aquí
+// generamos el link hospedado de Bridge directamente (getKycLink/createKycLink, ya
+// migrado para usar customer_id — ver providers/bridge/customers.ts) porque no existe
+// todavía una página web /kyb equivalente — el link de Bridge para KYB funciona solo.
+async function startKybOrCollection(
+  waId: string, locale: WaLocale, t: Awaited<ReturnType<typeof getWaTranslator>>,
+  amount: number, currency: string, country: string, email: string, businessName: string,
+): Promise<void> {
+  if (isConduitOnlyCountry(country) && !CONDUIT_MODULE_ENABLED) {
+    await sendWhatsAppMessage(waId, t("country_not_available_yet", { country }));
+    await clearSession(waId);
+    return;
+  }
+
+  const { customer, needsKyc: needsKyb, accountBlocked } = await getOrCreateCustomer({
+    type: "business", email, business_name: businessName,
+    country: "USA", endorsements: B2B_ENDORSEMENTS,
+  }).catch(() => ({ customer: null, needsKyc: true, accountBlocked: false }));
+
+  if (accountBlocked) {
+    await sendWhatsAppMessage(waId, t("deposit_error"));
+    await clearSession(waId);
+    return;
+  }
+
+  if (needsKyb) {
+    let kybUrl: string | null = null;
+    if (customer?.id) {
+      const redirectUri = `${APP_URL}/?kyb_done=1`;
+      try {
+        const kl = await getKycLink(customer.id, { redirect_uri: redirectUri });
+        kybUrl = kl.url ?? kl.kyc_link ?? null;
+      } catch { /* fall through to createKycLink */ }
+      if (!kybUrl) {
+        try {
+          const kl2 = await createKycLink({
+            full_name: businessName, email, type: "business", customer_id: customer.id,
+            endorsements: B2B_ENDORSEMENTS, redirect_uri: redirectUri,
+          });
+          kybUrl = kl2.url ?? kl2.kyc_link ?? null;
+        } catch { /* best-effort — kybUrl queda null, mensaje genérico */ }
+      }
+    }
+    await setPendingTransfer(email, { waId, locale, amount, currency, country, isB2B: true, businessName });
+    await sendWhatsAppMessage(waId, `${t("kyb_needed", { link: kybUrl ?? APP_URL })}\n\n${t("kyb_needed_tip")}`);
+    await clearSession(waId);
+    return;
+  }
+
+  await beginRecipientCollectionB2B(waId, locale, t, amount, currency, country, email, businessName);
 }
 
 // ── GET — Meta webhook verification ──────────────────────────────────────────
@@ -353,6 +411,20 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ ok: true });
   }
 
+  // ── Entrada al corredor B2B (pago empresarial) ────────────────────────────────
+  // Palabra clave en vez de un número de menú — así no hace falta tocar el texto del
+  // saludo (greeting) en los 19 idiomas para agregar una tercera opción. Cubre las
+  // variantes más comunes en los idiomas donde ya tenemos usuarios reales.
+  const B2B_KEYWORDS = new Set([
+    "empresa", "negocio", "nomina", "nómina", "pago empresarial", "b2b",
+    "business", "payroll", "company",
+  ]);
+  if (B2B_KEYWORDS.has(trimmed.toLowerCase())) {
+    await setSession(waId, { step: 10, locale });
+    await sendWhatsAppMessage(waId, t("ask_business_name"));
+    return NextResponse.json({ ok: true });
+  }
+
   // ── Comando "Cambiar correo" — pide explícitamente el correo nuevo (mejor que borrar y
   // esperar a que lo escriban solos en su próximo mensaje) y lo confirma antes de guardarlo.
   // Usa su propio puntero en Redis (24h, ventana de servicio de WhatsApp) en vez del step de
@@ -391,6 +463,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         const pendingT = await getWaTranslator(pendingLocale);
         if (pending.purpose === "change_email") {
           await sendWhatsAppMessage(waId, pendingT("change_email_confirmed", { email: pending.email }));
+        } else if (pending.amount && pending.currency && pending.country && pending.isB2B && pending.businessName) {
+          await startKybOrCollection(waId, pendingLocale, pendingT, pending.amount, pending.currency, pending.country, pending.email, pending.businessName);
         } else if (pending.amount && pending.currency && pending.country) {
           await startKycOrCollection(waId, pendingLocale, pendingT, pending.amount, pending.currency, pending.country, pending.email);
         }
@@ -504,6 +578,40 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ ok: true });
   }
 
+  // ── Step 10: B2B — esperando el nombre de la empresa emisora ──────────────────
+  if (session?.step === 10) {
+    const name = text.trim();
+    if (name.length < 2) {
+      await sendWhatsAppMessage(waId, t("invalid_name"));
+      return NextResponse.json({ ok: true });
+    }
+    await setSession(waId, { step: 11, locale, businessName: name });
+    await sendWhatsAppMessage(waId, t("ask_business_amount", { business: name }));
+    return NextResponse.json({ ok: true });
+  }
+
+  // ── Step 11: B2B — esperando "monto + país" de la empresa receptora ───────────
+  if (session?.step === 11 && session.businessName) {
+    const parsedB2B = parseAmount(text);
+    if (!parsedB2B) {
+      await sendWhatsAppMessage(waId, t("parse_error"));
+      return NextResponse.json({ ok: true });
+    }
+    const { amount: b2bAmount, currency: b2bCurrency, country: b2bCountry } = parsedB2B;
+    const identityB2B = await getEmailForPhone(waId);
+    if (identityB2B) {
+      const identityLocale = (identityB2B.locale as WaLocale) ?? session.locale ?? locale;
+      await startKybOrCollection(
+        waId, identityLocale, await getWaTranslator(identityLocale),
+        b2bAmount, b2bCurrency, b2bCountry, identityB2B.email, session.businessName,
+      );
+      return NextResponse.json({ ok: true });
+    }
+    await setSession(waId, { step: 3, amount: b2bAmount, currency: b2bCurrency, country: b2bCountry, locale, isB2B: true, businessName: session.businessName });
+    await sendWhatsAppMessage(waId, t("ask_email"));
+    return NextResponse.json({ ok: true });
+  }
+
   // ── Step 7: esperando SI / CANCELAR ───────────────────────────────────────
   if (session?.step === 7 && session.account && session.recipientName && session.email
       && session.amount && session.currency && session.country) {
@@ -515,11 +623,17 @@ export async function POST(req: NextRequest): Promise<Response> {
         return NextResponse.json({ ok: true });
       }
       const pendingReferralCode = await getPendingReferralCode(waId);
-      const di = await requestDepositInstructions({
-        email: session.email, sourceCurrency: session.currency, recipientName: session.recipientName,
-        country: session.country, amountTarget: session.recipientGets ?? session.amount,
-        account: session.account, referralCode: pendingReferralCode,
-      });
+      const di = session.isB2B && session.businessName
+        ? await requestB2BDepositInstructions({
+            businessName: session.businessName, email: session.email, sourceCurrency: session.currency,
+            recipientBusinessName: session.recipientName, country: session.country,
+            amountTarget: session.recipientGets ?? session.amount, account: session.account,
+          })
+        : await requestDepositInstructions({
+            email: session.email, sourceCurrency: session.currency, recipientName: session.recipientName,
+            country: session.country, amountTarget: session.recipientGets ?? session.amount,
+            account: session.account, referralCode: pendingReferralCode,
+          });
       if (di) {
         await setLastOrder(waId, di.orderId);
         if (pendingReferralCode) await clearPendingReferralCode(waId);
@@ -594,7 +708,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         // por usuario (no en cada envío que haga) — puntero corto en Redis, no una tabla de
         // usuarios. Siempre texto libre cuando se manda: como acaba de escribirnos "SI" hace
         // segundos, está garantizado que sigue dentro de su ventana de 24h.
-        if (!(await hasSharedReferralLink(waId))) {
+        if (!session.isB2B && !(await hasSharedReferralLink(waId))) {
           // El link abre WhatsApp del amigo directo con un mensaje prellenado AL NÚMERO
           // DEL BOT (no a la web) — el amigo solo le da "enviar" y ya arrancó la
           // conversación. El "REF:<waId>" viaja en el texto y el propio bot lo detecta y
@@ -689,7 +803,10 @@ export async function POST(req: NextRequest): Promise<Response> {
       return NextResponse.json({ ok: true });
     }
     const email = text.trim().toLowerCase();
-    await requestEmailOtp(waId, locale, t, email, "send", session.amount, session.currency, session.country);
+    await requestEmailOtp(
+      waId, locale, t, email, "send", session.amount, session.currency, session.country,
+      session.isB2B, session.businessName,
+    );
     return NextResponse.json({ ok: true });
   }
 

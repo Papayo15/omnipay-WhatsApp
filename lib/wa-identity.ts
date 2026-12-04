@@ -130,6 +130,8 @@ export interface PendingTransfer {
   amount:   number;
   currency: string;
   country:  string;
+  isB2B?:        boolean; // true = pago empresarial (KYB), reanuda beginRecipientCollectionB2B
+  businessName?: string;  // nombre de la empresa emisora — solo cuando isB2B
 }
 
 export async function setPendingTransfer(email: string, p: PendingTransfer): Promise<void> {
@@ -319,6 +321,8 @@ export interface PendingEmailOtp {
   country?:  string;
   locale:   string;
   attempts: number;
+  isB2B?:        boolean; // true = pago empresarial (KYB) en vez de envío personal (KYC)
+  businessName?: string;  // nombre de la empresa emisora — solo cuando isB2B
 }
 
 export async function setPendingEmailOtp(waId: string, p: PendingEmailOtp): Promise<void> {

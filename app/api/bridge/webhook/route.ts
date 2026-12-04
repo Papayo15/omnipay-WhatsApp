@@ -21,7 +21,7 @@ import { buildReceiptURL }                      from "@/lib/link";
 import { sendWhatsAppMessage, sendWhatsAppTemplate, templateLanguageCode } from "@/lib/whatsapp";
 import { getWaTranslator, localeFromPhone, type WaLocale } from "@/lib/wa-i18n";
 import { takePendingTransfer, isWithinMessageWindow, getPhoneForEmail } from "@/lib/wa-identity";
-import { beginRecipientCollection }             from "@/lib/wa-flow";
+import { beginRecipientCollection, beginRecipientCollectionB2B } from "@/lib/wa-flow";
 import { getCountry }                           from "@/constants/countries";
 import { getCustomer }                          from "@/providers/bridge/customers";
 
@@ -324,12 +324,23 @@ export async function POST(req: NextRequest): Promise<Response> {
           // sigue siendo el fallback (cambiar esto requiere reaprobar la plantilla en Meta).
           if (await isWithinMessageWindow(pending.waId)) {
             const t = await getWaTranslator(locale);
+            // La notificación "amount/currency/country/link" es la MISMA plantilla/texto
+            // libre para ambos casos (P2P y B2B) — no hay una plantilla aprobada por Meta
+            // específica para B2B todavía, y el texto genérico ("ya puedes completar tu
+            // envío") funciona igual para una empresa. Lo que sí cambia es a qué flujo de
+            // chat se reanuda después.
             await sendWhatsAppMessage(pending.waId, t("kyc_approved_notification", {
               amount: pending.amount, currency: pending.currency, country: destCurrency, link,
             }));
-            await beginRecipientCollection(
-              pending.waId, locale, t, pending.amount, pending.currency, pending.country, email,
-            );
+            if (pending.isB2B && pending.businessName) {
+              await beginRecipientCollectionB2B(
+                pending.waId, locale, t, pending.amount, pending.currency, pending.country, email, pending.businessName,
+              );
+            } else {
+              await beginRecipientCollection(
+                pending.waId, locale, t, pending.amount, pending.currency, pending.country, email,
+              );
+            }
           } else {
             await sendWhatsAppTemplate(pending.waId, "kyc_approved_notification", templateLanguageCode(locale), [
               String(pending.amount), pending.currency, destCurrency, link,

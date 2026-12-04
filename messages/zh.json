@@ -1240,7 +1240,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 在手机银行中使用\"Send Money\"或\"Pay a Person or Business\"——免费，1-2个工作日到账。⚠️ 请勿使用\"Link External Account\"或\"Transfer to My Own Accounts\"。如果您的银行要求提供邮寄地址以登记向{bank_name}的付款，您可以填写自己在美国的地址。作为最后的选择，\"Bill Pay\"也是免费的，但可能需要5-7天。",
     "confirmed_deposit_fednow_tip": "⚡ 如果您的银行提供\"Instant\"或\"FedNow\"转账，那是最快的方式——通常几分钟内到账，且无需额外费用。",
     "confirmed_deposit_cop_tip": "💡 您的银行可能会显示姓名不完全匹配的提示（\"Confirmation of Payee\"）——对于这类金融机构账户来说这是正常现象，并不代表有问题。您可以放心继续付款。",
-    "rfi_pending_notice": "🔎 Bridge 需要补充一项信息才能完成您账户的验证。我们会尽快联系您说明详情——目前您无需做任何事情。"
+    "rfi_pending_notice": "🔎 Bridge 需要补充一项信息才能完成您账户的验证。我们会尽快联系您说明详情——目前您无需做任何事情。",
+    "ask_business_name": "🏢 企业付款。请问您公司的名称是什么（发送付款的公司）？",
+    "ask_business_amount": "好的，{business}。现在请告诉我收款公司的金额、货币和国家。例如：*5000 USD 墨西哥*",
+    "ask_recipient_business_name": "收款公司的名称是什么？",
+    "kyb_needed": "要完成您的首次企业付款，需要验证您的公司（KYB）——此操作仅需一次。请打开此链接：{link}",
+    "kyb_needed_tip": "💡 完成后，在验证页面点击“继续”。如果窗口自动关闭也没关系——请返回此聊天。"
   },
   "kyc": {
     "title": "验证您的身份",

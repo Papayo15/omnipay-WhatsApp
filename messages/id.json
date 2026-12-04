@@ -1240,7 +1240,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 Gunakan \"Send Money\" atau \"Pay a Person or Business\" di mobile banking Anda — gratis, sampai dalam 1-2 hari kerja. ⚠️ JANGAN gunakan \"Link External Account\" atau \"Transfer to My Own Accounts\". Jika bank meminta alamat pos untuk mendaftarkan pembayaran ke {bank_name}, Anda bisa memakai alamat Anda sendiri di AS. Sebagai pilihan terakhir, \"Bill Pay\" juga gratis tapi bisa memakan waktu 5-7 hari.",
     "confirmed_deposit_fednow_tip": "⚡ Jika bank Anda menawarkan transfer \"Instant\" atau \"FedNow\", itu opsi tercepat — biasanya sampai dalam hitungan menit tanpa biaya tambahan.",
     "confirmed_deposit_cop_tip": "💡 Bank Anda mungkin menampilkan peringatan bahwa nama tidak cocok persis (\"Confirmation of Payee\") — ini normal untuk rekening milik institusi keuangan seperti ini, bukan berarti ada yang salah. Anda bisa melanjutkan pembayaran dengan tenang.",
-    "rfi_pending_notice": "🔎 Bridge memerlukan satu informasi lagi untuk menyelesaikan verifikasi akun Anda. Kami akan segera menghubungi Anda dengan detailnya — untuk saat ini Anda tidak perlu melakukan apa pun."
+    "rfi_pending_notice": "🔎 Bridge memerlukan satu informasi lagi untuk menyelesaikan verifikasi akun Anda. Kami akan segera menghubungi Anda dengan detailnya — untuk saat ini Anda tidak perlu melakukan apa pun.",
+    "ask_business_name": "🏢 Pembayaran bisnis. Siapa nama perusahaan Anda (yang mengirim pembayaran)?",
+    "ask_business_amount": "Bagus, {business}. Sekarang beri tahu saya jumlah, mata uang, dan negara perusahaan yang menerima pembayaran. Contoh: *5000 USD Meksiko*",
+    "ask_recipient_business_name": "Siapa nama perusahaan yang menerima pembayaran?",
+    "kyb_needed": "Untuk menyelesaikan pembayaran bisnis pertama Anda, perusahaan Anda perlu diverifikasi (KYB) — ini hanya terjadi sekali. Buka tautan ini: {link}",
+    "kyb_needed_tip": "💡 Setelah selesai, ketuk \"Lanjutkan\" di layar verifikasi. Jika jendela tertutup sendiri, tidak masalah — kembali ke chat ini."
   },
   "kyc": {
     "title": "Verifikasi identitas Anda",

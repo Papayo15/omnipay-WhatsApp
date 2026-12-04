@@ -1240,7 +1240,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 Dùng \"Send Money\" hoặc \"Pay a Person or Business\" trong ngân hàng di động — miễn phí, đến trong 1-2 ngày làm việc. ⚠️ ĐỪNG dùng \"Link External Account\" hay \"Transfer to My Own Accounts\". Nếu ngân hàng hỏi địa chỉ bưu điện để đăng ký thanh toán cho {bank_name}, bạn có thể dùng địa chỉ của mình tại Mỹ. Lựa chọn cuối cùng, \"Bill Pay\" cũng miễn phí nhưng có thể mất 5-7 ngày.",
     "confirmed_deposit_fednow_tip": "⚡ Nếu ngân hàng của bạn có chuyển khoản \"Instant\" hoặc \"FedNow\", đó là lựa chọn nhanh nhất — thường đến trong vài phút và không mất phí thêm.",
     "confirmed_deposit_cop_tip": "💡 Ngân hàng của bạn có thể hiển thị cảnh báo tên không khớp chính xác (\"Confirmation of Payee\") — điều này bình thường đối với tài khoản của các tổ chức tài chính như thế này, không có nghĩa là có gì sai. Bạn có thể tiếp tục thanh toán một cách yên tâm.",
-    "rfi_pending_notice": "🔎 Bridge cần thêm một thông tin để hoàn tất việc xác minh tài khoản của bạn. Chúng tôi sẽ liên hệ sớm với chi tiết — hiện tại bạn không cần làm gì cả."
+    "rfi_pending_notice": "🔎 Bridge cần thêm một thông tin để hoàn tất việc xác minh tài khoản của bạn. Chúng tôi sẽ liên hệ sớm với chi tiết — hiện tại bạn không cần làm gì cả.",
+    "ask_business_name": "🏢 Thanh toán doanh nghiệp. Tên công ty của bạn là gì (công ty gửi thanh toán)?",
+    "ask_business_amount": "Tuyệt, {business}. Bây giờ cho tôi biết số tiền, loại tiền tệ và quốc gia của công ty nhận thanh toán. VD: *5000 USD Mexico*",
+    "ask_recipient_business_name": "Tên công ty nhận thanh toán là gì?",
+    "kyb_needed": "Để hoàn tất khoản thanh toán doanh nghiệp đầu tiên, bạn cần xác minh công ty (KYB) — việc này chỉ làm một lần. Mở liên kết này: {link}",
+    "kyb_needed_tip": "💡 Sau khi hoàn tất, nhấn \"Tiếp tục\" trên màn hình xác minh. Nếu cửa sổ tự đóng, không sao cả — quay lại cuộc trò chuyện này."
   },
   "kyc": {
     "title": "Xác minh danh tính của bạn",

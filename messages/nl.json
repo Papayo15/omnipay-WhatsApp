@@ -1240,7 +1240,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 Gebruik \"Send Money\" of \"Pay a Person or Business\" in je mobiel bankieren — gratis, komt binnen 1-2 werkdagen aan. ⚠️ Gebruik NIET \"Link External Account\" of \"Transfer to My Own Accounts\". Vraagt je bank om een postadres voor de betaling aan {bank_name}? Dan kun je je eigen Amerikaanse adres invullen. Als laatste optie is \"Bill Pay\" ook gratis maar kan 5-7 dagen duren.",
     "confirmed_deposit_fednow_tip": "⚡ Als je bank \"Instant\" of \"FedNow\" overschrijving aanbiedt, is dat de snelste optie — komt meestal binnen enkele minuten aan, zonder extra kosten.",
     "confirmed_deposit_cop_tip": "💡 Je bank kan een melding tonen dat de naam niet exact overeenkomt (\"Confirmation of Payee\") — dat is normaal voor rekeningen van financiële instellingen zoals deze, het betekent niet dat er iets mis is. Je kunt de betaling met vertrouwen voortzetten.",
-    "rfi_pending_notice": "🔎 Bridge heeft nog één gegeven nodig om je account te verifiëren. We nemen binnenkort contact op met de details — voorlopig hoef je niets te doen."
+    "rfi_pending_notice": "🔎 Bridge heeft nog één gegeven nodig om je account te verifiëren. We nemen binnenkort contact op met de details — voorlopig hoef je niets te doen.",
+    "ask_business_name": "🏢 Zakelijke betaling. Wat is de naam van je bedrijf (degene die de betaling verstuurt)?",
+    "ask_business_amount": "Perfect, {business}. Geef me nu het bedrag, de valuta en het land van het bedrijf dat de betaling ontvangt. Bijv: *5000 USD Mexico*",
+    "ask_recipient_business_name": "Wat is de naam van het bedrijf dat de betaling ontvangt?",
+    "kyb_needed": "Om je eerste zakelijke betaling te voltooien, moet je je bedrijf verifiëren (KYB) — dit gebeurt maar één keer. Open deze link: {link}",
+    "kyb_needed_tip": "💡 Tik daarna op \"Doorgaan\" op het verificatiescherm. Als het venster vanzelf sluit, is dat geen probleem — kom terug naar deze chat."
   },
   "kyc": {
     "title": "Verifieer je identiteit",

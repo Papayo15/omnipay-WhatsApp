@@ -1239,7 +1239,12 @@
     "confirmed_deposit_ach_tip_auto": "💡 Yi amfani da \"Send Money\" ko \"Pay a Person or Business\" a bankin ka na wayarka — kyauta, yakan isa cikin kwanaki 1-2 na aiki. ⚠️ KADA ka yi amfani da \"Link External Account\" ko \"Transfer to My Own Accounts\". Idan bankinka ya nemi adireshin gidan waya don rijistar biyan kuɗi ga {bank_name}, za ka iya shigar da adireshinka na Amurka. A matsayin zaɓi na ƙarshe, \"Bill Pay\" ma kyauta ne amma zai iya ɗaukar kwanaki 5-7.",
     "confirmed_deposit_fednow_tip": "⚡ Idan bankinka yana ba da canja wurin \"Instant\" ko \"FedNow\", wannan shine mafi sauri — yawanci yakan isa cikin mintuna kaɗan ba tare da ƙarin kuɗi ba.",
     "confirmed_deposit_cop_tip": "💡 Bankinka na iya nuna maka gargaɗin cewa suna bai dace daidai ba (\"Confirmation of Payee\") — wannan al'ada ce ga asusun cibiyoyin kudi kamar wannan, ba yana nufin akwai matsala ba. Za ka iya ci gaba da biyan kuɗin cikin natsuwa.",
-    "rfi_pending_notice": "🔎 Bridge yana bukatar wata ƙarin bayani don kammala tabbatar da asusunka. Za mu tuntube ka ba da daɗewa ba da cikakkun bayanai — a yanzu babu abin da za ka yi."
+    "rfi_pending_notice": "🔎 Bridge yana bukatar wata ƙarin bayani don kammala tabbatar da asusunka. Za mu tuntube ka ba da daɗewa ba da cikakkun bayanai — a yanzu babu abin da za ka yi.",
+    "ask_business_name": "🏢 Biyan kuɗin kasuwanci. Menene sunan kamfaninka (wanda ke tura biyan kuɗin)?",
+    "ask_business_amount": "Madalla, {business}. Yanzu faɗa mini adadin kuɗi, kuɗin da ake amfani da shi, da ƙasar kamfanin da ke karɓar biyan kuɗin. Misali: *5000 USD Mexico*",
+    "ask_recipient_business_name": "Menene sunan kamfanin da ke karɓar biyan kuɗin?",
+    "kyb_needed": "Don kammala biyan kuɗin kasuwanci na farko, dole ne a tabbatar da kamfaninka (KYB) — wannan yana faruwa sau ɗaya kawai. Buɗe wannan hanyar haɗi: {link}",
+    "kyb_needed_tip": "💡 Bayan ka gama, danna \"Ci gaba\" a allon tabbatarwa. Idan taga ya rufe da kansa, babu matsala — koma wannan taɗi."
   },
   "kyc": {
     "title": "Tabbatar da ainihin ka",

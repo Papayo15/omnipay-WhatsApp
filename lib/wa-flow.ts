@@ -21,11 +21,15 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://omnipay.solutions";
 
 const SESSION_TTL = 10 * 60; // seconds
 
-export type WaStep = 1 | 2 | 3 | 5 | 6 | 65 | 7 | 8;
+export type WaStep = 1 | 2 | 3 | 5 | 6 | 65 | 7 | 8 | 10 | 11;
 // 1 = need amount+country · 2 = post-"comparar", awaiting SI to jump into the send flow
 // with the already-parsed amount/currency/country · 3 = need email · 5 = need recipient
 // name · 6 = need account field #1 · 65 = need account field #2 · 7 = awaiting SI/CANCELAR
 // · 8 = awaiting new email after "cambiar correo"
+// · 10 = B2B: need sender business name (entry point) · 11 = B2B: need amount+country
+// (same parseAmount() as step 1, just tagged isB2B — recipientName/account/7 steps are
+// SHARED between P2P and B2B: isB2B on the session just changes the wording and which
+// backend endpoint step 7 calls).
 // (Email-ownership OTP verification is a separate Redis pointer, wa:emailotp:* in
 // lib/wa-identity.ts — same pattern as "cambiar correo" above — not a session step, so it
 // can be checked independently of whatever step the generic 10-min session is in.)
@@ -41,6 +45,10 @@ export interface WaSession {
   account?:  AccountDetails;
   recipientGets?: number;
   recipientCurrency?: string;
+  isB2B?:        boolean; // pago empresarial — ver providers/bridge/customers.ts (KYB) y
+                          // app/api/bridge/b2b/send/route.ts en vez del corredor P2P normal
+  businessName?: string;  // nombre de la empresa EMISORA (recipientName sigue siendo el
+                          // nombre de la empresa RECEPTORA cuando isB2B, mismo campo que P2P)
 }
 
 export async function getSession(waId: string): Promise<WaSession | null> {
@@ -196,6 +204,67 @@ export async function requestDepositInstructions(params: {
   }
 }
 
+// Variante B2B de requestDepositInstructions — llama a /api/bridge/b2b/send en vez de
+// /api/bridge/send. El cliente emisor (empresa) ya pasó el gate de KYB en
+// startKybOrCollection (app/api/whatsapp/webhook/route.ts) antes de llegar aquí, así que
+// needs_kyb no debería verse en la práctica — si Bridge igual lo devuelve (ej. por un
+// endorsement de riel específico que falta), se trata igual que needs_kyc arriba: null,
+// deposit_error en el chat, el usuario puede reintentar con SI.
+export async function requestB2BDepositInstructions(params: {
+  businessName: string; email: string; sourceCurrency: string; recipientBusinessName: string;
+  country: string; amountTarget: number; account: AccountDetails;
+}): Promise<DepositInstructions | null> {
+  const sc = params.sourceCurrency.toLowerCase();
+  if (!SUPPORTED_SOURCE_CURRENCIES.has(sc)) return null;
+
+  try {
+    const res = await fetch(`${APP_URL}/api/bridge/b2b/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender_business_name: params.businessName,
+        sender_email: params.email,
+        source_currency: sc,
+        recipient_business_name: params.recipientBusinessName,
+        recipient_country: params.country,
+        amount_target: params.amountTarget,
+        clabe: params.account.clabe,
+        iban: params.account.iban,
+        bic: params.account.bic,
+        pix_key: params.account.pix_key,
+        routing_number: params.account.routing_number,
+        account_number: params.account.account_number,
+        sort_code: params.account.sort_code,
+        bank_code: params.account.bank_code,
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error(`[wa-flow] requestB2BDepositInstructions: /api/bridge/b2b/send failed (${res.status}):`, errText);
+      return null;
+    }
+    const data = await res.json() as { needs_kyb?: boolean; needs_tos?: boolean; order_id?: string; deposit_instructions?: Record<string, unknown> };
+    if (data.needs_kyb || data.needs_tos || !data.deposit_instructions || !data.order_id) {
+      console.error("[wa-flow] requestB2BDepositInstructions: unexpected response shape:", JSON.stringify(data).slice(0, 500));
+      return null;
+    }
+    const di = data.deposit_instructions;
+    return {
+      orderId: data.order_id,
+      rail: String(di.rail ?? ""), currency: String(di.currency ?? sc.toUpperCase()),
+      bank_name: (di.bank_name as string) ?? null, beneficiary_name: (di.beneficiary_name as string) ?? null,
+      bank_address: (di.bank_address as string) ?? null,
+      routing_number: (di.routing_number as string) ?? null, account_number: (di.account_number as string) ?? null,
+      iban: (di.iban as string) ?? null, bic: (di.bic as string) ?? null, sort_code: (di.sort_code as string) ?? null,
+      clabe: (di.clabe as string) ?? null, br_code: (di.br_code as string) ?? null,
+      amount_to_deposit: String(di.amount_to_deposit ?? ""),
+    };
+  } catch (e) {
+    console.error("[wa-flow] requestB2BDepositInstructions failed:", (e as Error).message);
+    return null;
+  }
+}
+
 // Reanuda el flujo de chat justo donde lo tendría un usuario ya aprobado: cotiza,
 // guarda la sesión en el paso 5 (nombre del destinatario) y manda los mensajes de
 // precheck + "dame el nombre". Usado por:
@@ -223,6 +292,29 @@ export async function beginRecipientCollection(
     }));
   }
   await sendWhatsAppMessage(waId, t("ask_recipient_name"));
+}
+
+// Variante B2B de beginRecipientCollection — misma mecánica (cotiza, step 5, pide nombre),
+// solo que marca isB2B+businessName en la sesión y usa el prompt de "empresa receptora".
+export async function beginRecipientCollectionB2B(
+  waId: string, locale: WaLocale, t: Awaited<ReturnType<typeof getWaTranslator>>,
+  amount: number, currency: string, country: string, email: string, businessName: string,
+): Promise<void> {
+  const quote = await fetchQuote(currency, country, amount);
+  await setSession(waId, {
+    step: 5, amount, currency, country, locale, email, isB2B: true, businessName,
+    recipientGets: quote?.recipientGets, recipientCurrency: quote?.recipientCurrency,
+  });
+
+  if (quote) {
+    await sendWhatsAppMessage(waId, t("quote_ready_precheck", {
+      recipient_amount:   quote.recipientGets.toFixed(2),
+      recipient_currency: quote.recipientCurrency,
+      rate:                quote.rate,
+      from_currency:       currency,
+    }));
+  }
+  await sendWhatsAppMessage(waId, t("ask_recipient_business_name"));
 }
 
 // ── Comando "Estado" — consulta de estado de envío (solo lectura, no crea nada nuevo) ──
